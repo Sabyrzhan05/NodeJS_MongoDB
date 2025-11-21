@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Assighment 2</title>
+  <style>
+    body{font-family:Segoe UI,Roboto,Arial,Helvetica,sans-serif;margin:0;color:#222}
+    .container{max-width:1000px;margin:24px auto;padding:0 16px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+    .card{border:1px solid #e3e3e3;padding:12px;border-radius:8px;background:#fff}
+    .card h3{margin:0 0 8px 0;font-size:16px}
+    .price{font-weight:700;color:#0a0}
+    .controls{display:flex;gap:8px;margin-top:8px}
+    button{cursor:pointer;padding:8px 10px;border-radius:6px;border:0;background:#0369a1;color:#fff}
+    .muted{color:#666;font-size:14px}
+    aside.cart{position:fixed;right:18px;top:20px;width:320px;background:#fafafa;border:1px solid #ddd;padding:12px;border-radius:8px}
+    input,select{padding:8px;border:1px solid #ccc;border-radius:6px;width:100%;box-sizing:border-box}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section>
+      <h2>Products</h2>
+      <div class="grid" id="products"></div>
+    </section>
+
+    <section style="margin-top:24px">
+      <h2>Customer</h2>
+      <div style="display:grid;grid-template-columns:1fr 200px;gap:12px;align-items:start">
+        <div>
+          <input id="cname" placeholder="Customer name">
+          <input id="cemail" placeholder="Email" style="margin-top:8px">
+          <button style="margin-top:8px" onclick="createCustomer()">Create customer</button>
+        </div>
+        <div>
+          <label class="muted">Select existing</label>
+          <select id="customerSelect" style="margin-top:6px"></select>
+          <ul id="customers" style="margin-top:8px;padding-left:18px"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section style="margin-top:24px">
+      <h2>Employees</h2>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start;max-width:700px">
+        <div>
+          <input id="ename" placeholder="Employee name">
+          <input id="erole" placeholder="Role" style="margin-top:8px">
+          <input id="eemail" placeholder="Email" style="margin-top:8px">
+          <button style="margin-top:8px" onclick="createEmployee()">Add employee</button>
+        </div>
+        <div>
+          <label class="muted">Employees list</label>
+          <ul id="employees" style="margin-top:6px"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section style="margin-top:24px">
+      <h2>Admin: add product</h2>
+      <div style="max-width:480px">
+        <input id="pname" placeholder="Product name">
+        <input id="pprice" placeholder="Price" type="number" style="margin-top:8px">
+        <input id="pstock" placeholder="Stock" type="number" style="margin-top:8px">
+        <button style="margin-top:8px" onclick="createProduct()">Add product</button>
+      </div>
+    </section>
+  </div>
+
+  <aside class="cart" id="cartBox">
+    <h3>Cart</h3>
+    <div id="cartItems" class="muted">Empty</div>
+    <div style="margin-top:12px">
+      <div class="muted">Total: <span id="cartTotal">0</span></div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button style="flex:1;background:#059;" onclick="placeOrder()">Place order</button>
+        <button style="flex:1;background:#9ca3af;color:#000" onclick="clearCart()">Clear cart</button>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+  const base = '/api';
+  let products = [];
+  let cart = [];
+
+  async function loadProducts(){
+    const res = await fetch(base + '/products');
+    products = await res.json();
+    renderProducts();
+  }
+
+  function renderProducts(){
+    const wrap = document.getElementById('products');
+    wrap.innerHTML = '';
+    products.forEach(p => {
+      const el = document.createElement('div');
+      el.className = 'card';
+      el.innerHTML = `
+        <h3>${p.name}</h3>
+        <div class="muted">Stock: ${p.stock}</div>
+        <div class="price">${p.price} KZT</div>
+        <div class="controls">
+          <input type="number" min="1" value="1" id="qty-${p._id}" style="flex:1">
+          <button onclick="addToCart('${p._id}')">Add</button>
+          <button onclick="editProduct('${p._id}')">Edit</button>
+          <button style="background:#ef4444;margin-left:6px" onclick="deleteProduct('${p._id}')">Delete</button>
+        </div>
+      `;
+      wrap.appendChild(el);
+    });
+  }
+
+  function addToCart(id){
+    const qty = Number(document.getElementById('qty-' + id).value) || 1;
+    const prod = products.find(x => x._id === id);
+    if(!prod) return alert('Product not found');
+    const existing = cart.find(i => i.product === id);
+    if(existing) existing.quantity += qty; else cart.push({product:id, quantity:qty});
+    renderCart();
+  }
+
+  function renderCart(){
+    const box = document.getElementById('cartItems');
+    if(cart.length === 0){ box.textContent = 'Empty'; document.getElementById('cartTotal').textContent = '0'; return }
+    box.innerHTML = '';
+    let total = 0;
+    cart.forEach(it => {
+      const p = products.find(x => x._id === it.product) || {};
+      const row = document.createElement('div');
+      row.style.marginBottom = '8px';
+      row.textContent = `${p.name || '—'} x ${it.quantity} — ${ (p.price || 0) * it.quantity } KZT`;
+      box.appendChild(row);
+      total += (p.price || 0) * it.quantity;
+    });
+    document.getElementById('cartTotal').textContent = total;
+  }
+
+  async function createCustomer(){
+    const name = document.getElementById('cname').value;
+    const email = document.getElementById('cemail').value;
+    if(!name) return alert('Enter name');
+    await fetch(base + '/customers', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email})});
+    alert('Customer created');
+    loadCustomers();
+  }
+
+  async function loadCustomers(){
+    const res = await fetch(base + '/customers');
+    const list = await res.json();
+    const sel = document.getElementById('customerSelect');
+    sel.innerHTML = '<option value="">— Select —</option>';
+    const ul = document.getElementById('customers');
+    if(ul) ul.innerHTML = '';
+    list.forEach(c => {
+      const o = document.createElement('option'); o.value = c._id; o.textContent = c.name + (c.email? ' — ' + c.email : ''); sel.appendChild(o);
+      if(ul){
+        const li = document.createElement('li');
+        li.textContent = c.name + (c.email? ' — ' + c.email : '');
+        const editBtn = document.createElement('button'); editBtn.textContent = 'Edit'; editBtn.style.marginLeft = '8px'; editBtn.onclick = () => editCustomer(c._id);
+        const btn = document.createElement('button'); btn.textContent = 'Delete'; btn.style.marginLeft = '8px'; btn.style.background = '#ef4444'; btn.onclick = () => deleteCustomer(c._id);
+        li.appendChild(editBtn);
+        li.appendChild(btn);
+        ul.appendChild(li);
+      }
+    });
+  }
+
+  async function createProduct(){
+    const name = document.getElementById('pname').value;
+    const price = Number(document.getElementById('pprice').value) || 0;
+    const stock = Number(document.getElementById('pstock').value) || 0;
+    if(!name) return alert('Enter product name');
+    await fetch(base + '/products', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,price,stock})});
+    alert('Product added');
+    loadProducts();
+  }
+
+  async function deleteProduct(id){
+    if(!confirm('Delete this product?')) return;
+    const res = await fetch(base + '/products/' + id, {method: 'DELETE'});
+    if(!res.ok) return alert('Failed to delete product');
+    loadProducts();
+  }
+
+  async function createEmployee(){
+    const name = document.getElementById('ename').value;
+    const role = document.getElementById('erole').value;
+    const email = document.getElementById('eemail').value;
+    if(!name) return alert('Enter employee name');
+    await fetch(base + '/employees', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,role,email})});
+    alert('Employee added');
+    loadEmployees();
+  }
+
+  async function loadEmployees(){
+    const res = await fetch(base + '/employees');
+    const list = await res.json();
+    const ul = document.getElementById('employees');
+    ul.innerHTML = '';
+    list.forEach(e => {
+      const li = document.createElement('li');
+      const edit = document.createElement('button'); edit.textContent = 'Edit'; edit.style.marginLeft = '8px'; edit.onclick = () => editEmployee(e._id);
+      const del = document.createElement('button');
+      del.textContent = 'Delete';
+      del.style.marginLeft = '8px';
+      del.style.background = '#ef4444';
+      del.onclick = () => deleteEmployee(e._id);
+      li.textContent = `${e.name}${e.role? ' — ' + e.role: ''}${e.email? ' — ' + e.email: ''}`;
+      li.appendChild(edit);
+      li.appendChild(del);
+      ul.appendChild(li);
+    });
+  }
+
+  async function editProduct(id){
+    try{
+      const res = await fetch(base + '/products/' + id);
+      if(!res.ok) return alert('Failed to load product');
+      const p = await res.json();
+      const name = prompt('Product name', p.name);
+      if(name === null) return;
+      const price = prompt('Price', p.price);
+      if(price === null) return;
+      const stock = prompt('Stock', p.stock);
+      if(stock === null) return;
+      const body = { name, price: Number(price), stock: Number(stock) };
+      const upd = await fetch(base + '/products/' + id, {method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body)});
+      if(!upd.ok) return alert('Failed to update product');
+      loadProducts();
+    }catch(e){ alert('Error: ' + e.message) }
+  }
+
+  async function editCustomer(id){
+    try{
+      const res = await fetch(base + '/customers/' + id);
+      if(!res.ok) return alert('Failed to load customer');
+      const c = await res.json();
+      const name = prompt('Customer name', c.name);
+      if(name === null) return;
+      const email = prompt('Email', c.email || '');
+      if(email === null) return;
+      const upd = await fetch(base + '/customers/' + id, {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name,email})});
+      if(!upd.ok) return alert('Failed to update customer');
+      loadCustomers();
+    }catch(e){ alert('Error: ' + e.message) }
+  }
+
+  async function editEmployee(id){
+    try{
+      const res = await fetch(base + '/employees/' + id);
+      if(!res.ok) return alert('Failed to load employee');
+      const e = await res.json();
+      const name = prompt('Employee name', e.name);
+      if(name === null) return;
+      const role = prompt('Role', e.role || '');
+      if(role === null) return;
+      const email = prompt('Email', e.email || '');
+      if(email === null) return;
+      const upd = await fetch(base + '/employees/' + id, {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name,role,email})});
+      if(!upd.ok) return alert('Failed to update employee');
+      loadEmployees();
+    }catch(err){ alert('Error: ' + err.message) }
+  }
+
+  async function deleteCustomer(id){
+    if(!confirm('Delete this customer?')) return;
+    const res = await fetch(base + '/customers/' + id, {method: 'DELETE'});
+    if(!res.ok) return alert('Failed to delete customer');
+    loadCustomers();
+  }
+
+  async function deleteEmployee(id){
+    if(!confirm('Delete this employee?')) return;
+    const res = await fetch(base + '/employees/' + id, {method: 'DELETE'});
+    if(!res.ok) return alert('Failed to delete employee');
+    loadEmployees();
+  }
+
+  async function placeOrder(){
+    const customerId = document.getElementById('customerSelect').value;
+    if(!customerId) return alert('Select or create a customer');
+    if(cart.length === 0) return alert('Cart is empty');
+    const body = {customer: customerId, items: cart};
+    const res = await fetch(base + '/orders', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!res.ok) return alert('Order error');
+    const order = await res.json();
+    alert('Order created: ' + order._id);
+    cart = [];
+    renderCart();
+    loadProducts();
+  }
+
+  function clearCart(){
+    if(cart.length === 0) return alert('Cart is already empty');
+    if(!confirm('Clear all items from the cart?')) return;
+    cart = [];
+    renderCart();
+  }
+
+  loadProducts();
+  loadCustomers();
+  loadEmployees();
+  </script>
+</body>
+</html>

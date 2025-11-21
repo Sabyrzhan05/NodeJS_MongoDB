@@ -1,0 +1,213 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2025-11-21T00:00:00.000Z",
+  "__export_source": "insomnia.desktop.app:v2025.6.0",
+  "resources": [
+    {
+      "_id": "wrk_ecommerce",
+      "created": 1600000000000,
+      "modified": 1600000000000,
+      "name": "Ecommerce API",
+      "description": "Workspace for local ecommerce API",
+      "_type": "workspace"
+    },
+    {
+      "_id": "env_ecommerce",
+      "parentId": "wrk_ecommerce",
+      "created": 1600000000000,
+      "modified": 1600000000000,
+      "name": "Environment",
+      "data": {
+        "base_url": "http://localhost:3000"
+      },
+      "_type": "environment"
+    },
+    {
+      "_id": "req_get_products",
+      "parentId": "wrk_ecommerce",
+      "created": 1600000000000,
+      "modified": 1600000000000,
+      "url": "{{ base_url }}/api/products",
+      "name": "GET Products",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "_type": "request"
+    },
+    {
+      "_id": "req_post_product",
+      "parentId": "wrk_ecommerce",
+      "created": 1600000000000,
+      "modified": 1600000000000,
+      "url": "{{ base_url }}/api/products",
+      "name": "POST Product",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Sample product\",\n  \"price\": 1000,\n  \"stock\": 10\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {"name":"Content-Type","value":"application/json"}
+      ],
+      "_type": "request"
+    },
+    {
+      "_id": "req_put_product",
+      "parentId": "wrk_ecommerce",
+      "created": 1600000000000,
+      "modified": 1600000000000,
+      "url": "{{ base_url }}/api/products/:id",
+      "name": "PUT Product (replace :id)",
+      "method": "PUT",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Updated product\",\n  \"price\": 1200,\n  \"stock\": 5\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {"name":"Content-Type","value":"application/json"}
+      ],
+      "_type": "request"
+    },
+    {
+      "_id": "req_delete_product",
+      "parentId": "wrk_ecommerce",
+      "created": 1600000000000,
+      "modified": 1600000000000,
+      "url": "{{ base_url }}/api/products/:id",
+      "name": "DELETE Product (replace :id)",
+      "method": "DELETE",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "_type": "request"
+    },
+    {
+      "_id": "req_get_customers",
+      "parentId": "wrk_ecommerce",
+      "created": 1600000000000,
+      "modified": 1600000000000,
+      "url": "{{ base_url }}/api/customers",
+      "name": "GET Customers",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "_type": "request"
+    },
+    {
+      "_id": "req_post_customer",
+      "parentId": "wrk_ecommerce",
+      "created": 1600000000000,
+      "modified": 1600000000000,
+      "url": "{{ base_url }}/api/customers",
+      "name": "POST Customer",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Ivan Ivanov\",\n  \"email\": \"ivan@example.com\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {"name":"Content-Type","value":"application/json"}
+      ],
+      "_type": "request"
+    },
+    {
+      "_id": "req_put_customer",
+      "parentId": "wrk_ecommerce",
+      "created": 1600000000000,
+      "modified": 1600000000000,
+      "url": "{{ base_url }}/api/customers/:id",
+      "name": "PUT Customer (replace :id)",
+      "method": "PUT",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Updated Name\",\n  \"email\": \"updated@example.com\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {"name":"Content-Type","value":"application/json"}
+      ],
+      "_type": "request"
+    },
+    {
+      "_id": "req_delete_customer",
+      "parentId": "wrk_ecommerce",
+      "created": 1600000000000,
+      "modified": 1600000000000,
+      "url": "{{ base_url }}/api/customers/:id",
+      "name": "DELETE Customer (replace :id)",
+      "method": "DELETE",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "_type": "request"
+    },
+    {
+      "_id": "req_get_employees",
+      "parentId": "wrk_ecommerce",
+      "created": 1600000000000,
+      "modified": 1600000000000,
+      "url": "{{ base_url }}/api/employees",
+      "name": "GET Employees",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "_type": "request"
+    },
+    {
+      "_id": "req_post_employee",
+      "parentId": "wrk_ecommerce",
+      "created": 1600000000000,
+      "modified": 1600000000000,
+      "url": "{{ base_url }}/api/employees",
+      "name": "POST Employee",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Alice\",\n  \"role\": \"Manager\",\n  \"email\": \"alice@example.com\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {"name":"Content-Type","value":"application/json"}
+      ],
+      "_type": "request"
+    },
+    {
+      "_id": "req_delete_employee",
+      "parentId": "wrk_ecommerce",
+      "created": 1600000000000,
+      "modified": 1600000000000,
+      "url": "{{ base_url }}/api/employees/:id",
+      "name": "DELETE Employee (replace :id)",
+      "method": "DELETE",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "_type": "request"
+    },
+    {
+      "_id": "req_post_order",
+      "parentId": "wrk_ecommerce",
+      "created": 1600000000000,
+      "modified": 1600000000000,
+      "url": "{{ base_url }}/api/orders",
+      "name": "POST Order",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"customer\": \"<customerId>\",\n  \"items\": [\n    { \"product\": \"<productId>\", \"quantity\": 1 }\n  ]\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {"name":"Content-Type","value":"application/json"}
+      ],
+      "_type": "request"
+    }
+  ]
+}
